@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unicity in sixteen moves</title>
+<meta name="description" content="One two cent purchase your agent cannot make today, told in sixteen moves on a single screen. The hashes on screen are computed live in your browser.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f7f2e6">
+<meta property="og:title" content="Unicity in sixteen moves">
+<meta property="og:description" content="Follow one two cent purchase from the wall it hits today to the proof that lands in a stranger's wallet.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/bricolage-grotesque-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/bricolage-grotesque-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/bricolage-grotesque-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrument-serif-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/instrument-serif-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+</style>
+
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+ --paper:#f6f1e5; --paper2:#fbf7ee; --card:#fffdf8;
+ --ink:#33291c; --ink2:#7b6b52; --ink3:#a2937b;
+ --line:#e7ddc7; --line2:#d8caa9;
+ --gold:#b0873a; --gold2:#d8b263; --goldsoft:#f0e7d1;
+ --green:#256b48; --greensoft:#e2eee6;
+ --red:#9c2233; --redsoft:#f6e5e3;
+ --sans:'Bricolage Grotesque',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:'JetBrains Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+ --ease:cubic-bezier(.33,.9,.28,1);
+ --t:760ms;
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important;animation-duration:1ms!important}}
+
+html,body{height:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none}
+body{
+ background:var(--paper);color:var(--ink);
+ font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(1100px 620px at 50% -12%,#fdfaf2 0%,rgba(253,250,242,0) 62%);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 clamp(12px,3vw,40px)}
+
+/* ---------------- top bar ---------------- */
+.top{flex:none;display:flex;align-items:center;gap:clamp(10px,2vw,26px);
+ padding:clamp(11px,2vh,20px) 2px clamp(8px,1.4vh,14px)}
+.wm{font:800 clamp(14px,1.9vmin,19px)/1 var(--sans);letter-spacing:.01em;text-transform:uppercase;color:var(--gold);
+ -webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 .11em,transparent .11em .17em);
+ mask-image:repeating-linear-gradient(to bottom,#000 0 .11em,transparent .11em .17em)}
+.dots{display:flex;align-items:center;gap:clamp(9px,1.6vw,20px);margin:0 auto}
+.grp{display:flex;align-items:center;gap:5px}
+.grp .gl{font:700 clamp(7.5px,1.05vmin,9.5px)/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;
+ color:var(--ink3);margin-right:5px;transition:color var(--t) var(--ease);white-space:nowrap}
+.grp.live .gl{color:var(--gold)}
+.dot{width:clamp(5px,.85vmin,8px);height:clamp(5px,.85vmin,8px);border-radius:50%;padding:0;
+ background:var(--line2);transition:background 420ms var(--ease),transform 420ms var(--ease)}
+.dot.seen{background:var(--gold2)}
+.dot.now{background:var(--gold);transform:scale(1.65)}
+.count{font:700 clamp(9.5px,1.25vmin,12px)/1 var(--mono);color:var(--ink3);letter-spacing:.06em;white-space:nowrap}
+.count b{color:var(--gold)}
+
+/* ---------------- stage ---------------- */
+.stage{flex:1;min-height:0;position:relative;
+ background:var(--paper2);border:1px solid var(--line);border-radius:clamp(14px,1.8vmin,22px);
+ overflow:hidden;cursor:pointer;box-shadow:0 1px 0 rgba(160,140,100,.1),0 18px 46px -32px rgba(90,70,35,.4)}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(720px 420px at 50% 8%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%)}
+/* the scene never stretches to fill a huge monitor. it keeps its proportions
+   and sits in the middle, which is why a 4k screen and a laptop read the same. */
+.scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(100%,1180px);height:min(100%,640px)}
+.it{position:absolute;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+ transition:opacity 520ms var(--ease),left var(--t) var(--ease),top var(--t) var(--ease),
+            transform var(--t) var(--ease),filter 520ms var(--ease);
+ filter:blur(3px)}
+.it.on{opacity:1;filter:blur(0)}
+
+/* the record above */
+#record{left:50%;top:20%;width:min(44%,362px);text-align:center}
+.rlab{font:700 clamp(8px,1.15vmin,11px)/1 var(--mono);letter-spacing:.19em;text-transform:uppercase;
+ color:var(--ink3);margin-bottom:clamp(7px,1.3vh,13px);transition:color 400ms}
+.tree{display:block;margin:0 auto;width:clamp(120px,17vmin,190px);height:auto;overflow:visible}
+.tree circle{fill:var(--goldsoft);stroke:var(--line2);stroke-width:1.4;transition:fill 420ms var(--ease),stroke 420ms var(--ease),r 420ms var(--ease)}
+.tree line{stroke:var(--line2);stroke-width:1.4;transition:stroke 420ms var(--ease),stroke-width 420ms var(--ease)}
+.tree circle,.tree line{opacity:1;transition:opacity 420ms var(--ease),fill 420ms var(--ease),stroke 420ms var(--ease),stroke-width 420ms var(--ease)}
+.tree.lit .p{fill:var(--gold);stroke:var(--gold)}
+.tree.lit line.p{stroke:var(--gold);stroke-width:2.6}
+.tree.lit circle:not(.p),.tree.lit line:not(.p){opacity:.28}
+#treewrap{transition:opacity 480ms var(--ease),max-height 620ms var(--ease);overflow:hidden;max-height:40vh}
+#treewrap.gone{opacity:0;max-height:0}
+
+.strip{margin-top:clamp(8px,1.4vh,15px);display:flex;flex-direction:column;gap:5px;align-items:center;min-height:clamp(30px,5.4vh,54px);justify-content:flex-start}
+.row{display:flex;align-items:center;gap:clamp(7px,1.1vw,12px);
+ background:var(--card);border:1px solid var(--line);border-radius:99px;
+ padding:clamp(3.5px,.65vh,7px) clamp(10px,1.5vw,16px);
+ font:400 clamp(8.5px,1.16vmin,11.5px)/1.2 var(--mono);color:var(--ink2);white-space:nowrap;
+ animation:pop 460ms var(--ease) both}
+.row .k{color:var(--ink);letter-spacing:.01em}
+.row .tag{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.86em}
+.row.ok{border-color:#bcd8c6;background:var(--greensoft)} .row.ok .tag{color:var(--green)}
+.row.no{border-color:#e6bdb8;background:var(--redsoft)} .row.no .tag{color:var(--red)}
+.row.no .k{text-decoration:line-through;text-decoration-color:var(--red);opacity:.75}
+.strip.audit .row.no .k{text-decoration:none;opacity:1}
+.row .n{color:var(--ink3)}
+.empty{font:400 clamp(9px,1.2vmin,12px)/1 var(--mono);color:var(--ink3);letter-spacing:.05em;opacity:.8}
+@keyframes pop{from{opacity:0;transform:translateY(-7px) scale(.96)}to{opacity:1;transform:none}}
+
+/* endpoints */
+.node{top:66%}
+#nL{left:14%} #nR{left:86%}
+.nbox{width:clamp(46px,8.4vmin,92px);height:clamp(46px,8.4vmin,92px);
+ background:var(--card);border:1.5px solid var(--line2);border-radius:clamp(10px,1.7vmin,20px);
+ display:grid;place-items:center;margin:0 auto;transition:border-color 500ms var(--ease),box-shadow 500ms var(--ease)}
+.nbox i{display:block;width:38%;height:38%;border-radius:50%;background:var(--gold);
+ transition:background 500ms var(--ease),transform 500ms var(--ease)}
+.node.hot .nbox{border-color:var(--gold);box-shadow:0 0 0 5px var(--goldsoft)}
+.node.hot .nbox i{transform:scale(1.12)}
+.ncap{margin-top:clamp(7px,1.3vh,13px);text-align:center;font:700 clamp(9.5px,1.45vmin,14.5px)/1.25 var(--sans);
+ color:var(--ink);white-space:nowrap;transition:opacity 300ms}
+
+/* the wire */
+#wire{left:50%;top:66%;width:58%;height:2px}
+.dash{width:100%;border-top:2px dashed var(--line2)}
+#wcap{left:50%;top:calc(66% + clamp(24px,4vh,42px));
+ font:400 clamp(9px,1.28vmin,13px)/1 var(--sans);color:var(--ink3);white-space:nowrap;letter-spacing:.01em}
+
+/* price tag */
+#price{left:50%;top:calc(66% - clamp(22px,3.6vh,38px));
+ background:var(--card);border:1.5px solid var(--line2);border-radius:99px;
+ padding:clamp(3px,.6vh,6px) clamp(9px,1.4vw,15px);
+ font:700 clamp(10px,1.5vmin,14.5px)/1 var(--mono);color:var(--gold);white-space:nowrap}
+
+/* the coin, as a file */
+#token{left:14%;top:42%;width:clamp(124px,20vmin,208px)}
+#ghost{left:14%;top:42%;width:clamp(124px,20vmin,208px)}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);
+ border-radius:clamp(6px,.9vmin,10px);padding:clamp(9px,1.5vh,16px) clamp(10px,1.5vw,17px);
+ position:relative;box-shadow:0 10px 26px -20px rgba(90,70,35,.75)}
+.card .bar{height:clamp(4px,.62vh,6px);background:var(--goldsoft);border-radius:99px;margin-bottom:clamp(5px,.85vh,9px)}
+.card .bar:nth-of-type(2){width:78%} .card .bar:nth-of-type(3){width:58%}
+.card .foot{display:flex;align-items:center;gap:clamp(6px,1vw,11px);margin-top:clamp(6px,1vh,11px)}
+.chip{background:var(--goldsoft);border-radius:99px;padding:clamp(2px,.4vh,4px) clamp(7px,1.1vw,12px);
+ font:700 clamp(8.5px,1.16vmin,11.5px)/1.3 var(--mono);color:var(--gold);white-space:nowrap}
+.sig{flex:1;height:clamp(9px,1.5vh,15px);opacity:.55}
+.seal{position:absolute;top:clamp(8px,1.3vh,14px);right:clamp(9px,1.4vw,15px);
+ width:clamp(19px,3vmin,30px);height:clamp(19px,3vmin,30px);border-radius:50%;
+ background:var(--red);color:#fff;display:grid;place-items:center;
+ font:700 clamp(9.5px,1.5vmin,15px)/1 var(--serif);letter-spacing:.02em}
+#ghost .card{border-top-color:var(--red);opacity:.62}
+#ghost::after{content:'?';position:absolute;left:50%;top:112%;transform:translateX(-50%);
+ font:400 clamp(20px,3.4vmin,34px)/1 var(--serif);color:var(--red)}
+
+/* fingerprint pill */
+.pill{background:var(--ink);color:#f7f2e6;border-radius:99px;
+ padding:clamp(4px,.72vh,7px) clamp(10px,1.5vw,17px);white-space:nowrap;
+ font:400 clamp(8.5px,1.18vmin,12px)/1.3 var(--mono);letter-spacing:.03em;
+ box-shadow:0 10px 24px -18px rgba(50,40,20,.9)}
+.pill b{color:var(--gold2);font-weight:700}
+#pill1{left:50%;top:42%} #pill2{left:50%;top:42%} #proof{left:50%;top:30%}
+#pill2 .pill{background:var(--red)} #pill2 .pill b{color:#ffd9c8}
+
+/* the verification card */
+#verify{left:82%;top:34%;width:clamp(150px,24vmin,244px)}
+.vcard{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);
+ border-radius:clamp(6px,.9vmin,10px);padding:clamp(10px,1.6vh,17px) clamp(11px,1.6vw,18px);position:relative;
+ box-shadow:0 12px 30px -22px rgba(90,70,35,.8)}
+.vcard .l{display:flex;align-items:center;gap:7px;font:400 clamp(9.5px,1.3vmin,13.5px)/1.55 var(--sans);color:var(--ink)}
+.vcard .l s{color:var(--green);text-decoration:none;font-weight:700}
+.badge{display:inline-block;margin-top:clamp(7px,1.2vh,13px);background:var(--gold);color:#fffdf6;border-radius:5px;
+ padding:clamp(3px,.55vh,6px) clamp(8px,1.2vw,13px);
+ font:700 clamp(8px,1.1vmin,11px)/1 var(--sans);letter-spacing:.11em;text-transform:uppercase}
+
+/* the blocked attempts */
+#block{left:50%;top:32%;width:clamp(146px,23vmin,236px)}
+/* the moves with no chain overhead pull the whole scene toward the middle */
+.stage.solo .node,.stage.solo #wire{top:56%}
+.stage.solo #wcap{top:calc(56% + clamp(24px,4vh,42px))}
+.stage.solo #price{top:calc(56% - clamp(22px,3.6vh,38px))}
+.bcard{background:var(--card);border:1.5px solid #e6bdb8;border-radius:clamp(6px,.9vmin,10px);
+ padding:clamp(9px,1.5vh,15px) clamp(11px,1.6vw,17px);text-align:left;position:relative;
+ box-shadow:0 10px 26px -20px rgba(120,50,45,.5)}
+.bcard .h{font:700 clamp(10px,1.42vmin,14px)/1.3 var(--sans);color:var(--ink);margin-bottom:3px;padding-right:20px}
+.bcard .s{font:400 clamp(9px,1.2vmin,12px)/1.45 var(--sans);color:var(--ink2)}
+.bcard .x{position:absolute;top:clamp(7px,1.2vh,13px);right:clamp(9px,1.3vw,14px);color:var(--red);
+ font:700 clamp(13px,1.9vmin,19px)/1 var(--sans)}
+
+/* the six gates */
+#gates{left:50%;top:48%;display:flex;flex-direction:column;gap:clamp(4px,.7vh,7px);width:clamp(178px,29vmin,300px)}
+.gate{display:flex;align-items:center;gap:clamp(7px,1.1vw,12px);
+ background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line2);
+ border-radius:5px;padding:clamp(4px,.72vh,8px) clamp(9px,1.3vw,14px);
+ font:400 clamp(9px,1.24vmin,12.5px)/1.3 var(--sans);color:var(--ink2);
+ transition:border-color 340ms var(--ease),background 340ms var(--ease),color 340ms var(--ease),opacity 340ms}
+.gate .i{font:700 clamp(8px,1.06vmin,10.5px)/1 var(--mono);color:var(--ink3);width:1em;text-align:center}
+.gate .st{margin-left:auto;font:700 clamp(8px,1.06vmin,10.5px)/1 var(--mono);color:var(--ink3);letter-spacing:.05em}
+.gate.pass{border-left-color:var(--green);background:var(--greensoft);color:var(--ink)}
+.gate.pass .st{color:var(--green)}
+.gate.fail{border-left-color:var(--red);background:var(--redsoft);color:var(--ink)}
+.gate.fail .st{color:var(--red)}
+.gate.dim{opacity:.4}
+
+/* the closing statement */
+#finale{left:50%;top:50%;width:min(86%,760px);text-align:center}
+#finale .big{font:400 clamp(23px,4.4vmin,50px)/1.22 var(--serif);color:var(--ink);letter-spacing:-.005em}
+#finale .big em{font-style:italic;color:var(--gold)}
+#finale .sub{margin-top:clamp(12px,2.2vh,24px);font:400 clamp(11px,1.5vmin,15.5px)/1.65 var(--sans);color:var(--ink2)}
+
+/* ---------------- caption + controls ---------------- */
+.bottom{flex:none;padding:clamp(10px,1.8vh,20px) 2px clamp(10px,2vh,20px)}
+.cap{display:flex;align-items:flex-start;gap:clamp(10px,1.6vw,20px);
+ min-height:clamp(38px,5.6vh,58px);max-width:940px;margin:0 auto}
+.snum{flex:none;font:400 clamp(19px,3vmin,32px)/.9 var(--serif);color:var(--gold);
+ min-width:1.7em;text-align:right;font-variant-numeric:tabular-nums}
+.stext{margin:0;font:400 clamp(13px,1.92vmin,20px)/1.5 var(--sans);color:var(--ink);max-width:66ch}
+.stext.fade{opacity:0;transform:translateY(5px)}
+.stext{transition:opacity 260ms var(--ease),transform 260ms var(--ease)}
+
+.ctl{display:flex;align-items:center;gap:clamp(8px,1.4vw,16px);margin-top:clamp(9px,1.6vh,18px)}
+.nav{width:clamp(28px,4.6vmin,40px);height:clamp(28px,4.6vmin,40px);border:1.5px solid var(--line2);
+ border-radius:50%;display:grid;place-items:center;color:var(--ink2);
+ font:400 clamp(12px,1.7vmin,17px)/1 var(--sans);transition:all 260ms var(--ease);flex:none}
+.nav:hover:not(:disabled){border-color:var(--gold);color:var(--gold);background:var(--card)}
+.nav:disabled{opacity:.32;cursor:default}
+#play{width:auto;border-radius:99px;padding:0 clamp(11px,1.6vw,17px);
+ font:700 clamp(8.5px,1.1vmin,11px)/1 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.track{flex:1;height:2px;background:var(--line);position:relative;overflow:hidden;border-radius:99px;min-width:40px}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--gold);width:0%}
+.track i.run{transition:width linear}
+.meta{display:flex;align-items:center;gap:clamp(9px,1.4vw,16px);flex:none}
+.meta a{font:400 clamp(9px,1.18vmin,12px)/1 var(--sans);color:var(--ink3);text-decoration:none;
+ border-bottom:1px solid transparent;transition:color 240ms,border-color 240ms;white-space:nowrap}
+.meta a:hover{color:var(--gold);border-bottom-color:var(--gold2)}
+.hint{font:400 clamp(8.5px,1.1vmin,11px)/1 var(--mono);color:var(--ink3);letter-spacing:.07em;
+ text-transform:uppercase;white-space:nowrap;opacity:.75}
+
+/* ---- short screens: the tree is the first thing to go ---- */
+@media (max-height:560px){
+ #treewrap{display:none}
+ .rlab{margin-bottom:6px}
+ .strip{min-height:22px;margin-top:0}
+ .top{padding-top:8px;padding-bottom:5px}
+ .bottom{padding-top:8px;padding-bottom:9px}
+ .cap{min-height:32px}
+ .nbox{width:clamp(32px,7.4vmin,58px);height:clamp(32px,7.4vmin,58px)}
+ .ncap{margin-top:5px}
+ #token,#ghost{width:clamp(104px,18vmin,162px)}
+ .card{padding:7px 10px}
+ .card .bar{height:4px;margin-bottom:4px}
+ .card .foot{margin-top:5px}
+ .node{top:72%} #wire{top:72%}
+ #wcap{top:calc(72% + 22px)} #price{top:calc(72% - 22px)}
+ .stage.solo .node,.stage.solo #wire{top:56%}
+ .stage.solo #wcap{top:calc(56% + 22px)} .stage.solo #price{top:calc(56% - 22px)}
+ #block{top:30%}
+ #verify{top:33%}
+ #gates{gap:3px} .gate{padding:3px 9px}
+}
+/* ---- phones: the story goes vertical ---- */
+@media (max-width:720px){
+ .grp .gl{display:none}
+ .dots{gap:12px}
+ .hint{display:none}
+ #record{width:94%}
+ #nL{left:22%} #nR{left:78%}
+ .node{top:78%} #wire{top:78%;width:42%}
+ #wcap{top:calc(78% + 26px)} #price{top:calc(78% - 26px)}
+ .stage.solo .node,.stage.solo #wire{top:66%}
+ .stage.solo #wcap{top:calc(66% + 26px)} .stage.solo #price{top:calc(66% - 26px)}
+ #block{top:36%;width:min(80%,252px)}
+ #verify{left:50%;top:42%;width:min(80%,262px)}
+ #token,#ghost{width:min(44%,158px)}
+ .cap{gap:11px}
+}
+@media (max-width:560px){
+ .meta .long{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<header class="top">
+  <span class="wm">UNICITY</span>
+  <div class="dots" id="dots"></div>
+  <div class="count"><b id="cnum">01</b> / 16</div>
+</header>
+
+<main class="stage" id="stage" tabindex="0" role="region" aria-label="Unicity explained in sixteen moves">
+<div class="scene">
+
+  <!-- the record above -->
+  <div class="it" id="record">
+    <div class="rlab" id="rlab">Unicity &middot; proof of uniqueness</div>
+    <div id="treewrap">
+      <svg class="tree" id="tree" viewBox="0 0 160 88" role="img" aria-label="the tree of used states">
+        <line id="e1" x1="80" y1="18" x2="52" y2="50"/>
+        <line id="e2" class="p" x1="80" y1="18" x2="108" y2="50"/>
+        <line id="e3" x1="52" y1="50" x2="30" y2="74"/>
+        <line id="e4" x1="52" y1="50" x2="70" y2="74"/>
+        <line id="e5" class="p" x1="108" y1="50" x2="92" y2="74"/>
+        <line id="e6" x1="108" y1="50" x2="130" y2="74"/>
+        <circle class="p" cx="80" cy="18" r="8"/>
+        <circle cx="52" cy="50" r="6"/><circle class="p" cx="108" cy="50" r="6"/>
+        <circle cx="30" cy="74" r="5"/><circle cx="70" cy="74" r="5"/>
+        <circle class="p" cx="92" cy="74" r="5"/><circle cx="130" cy="74" r="5"/>
+      </svg>
+    </div>
+    <div class="strip" id="strip" aria-live="polite"></div>
+  </div>
+
+  <!-- the two ends -->
+  <div class="it node" id="nL"><div class="nbox"><i></i></div><div class="ncap" id="capL">your agent</div></div>
+  <div class="it node" id="nR"><div class="nbox"><i></i></div><div class="ncap" id="capR">the seller</div></div>
+
+  <div class="it" id="wire"><div class="dash"></div></div>
+  <div class="it" id="wcap">peer-to-peer &middot; no ledger in the middle</div>
+  <div class="it" id="price">&euro;0.02</div>
+
+  <!-- the coin, as a file -->
+  <div class="it" id="token"><div class="card">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="seal">P</div>
+    <div class="foot"><span class="chip">&euro;0.02</span>
+      <svg class="sig" viewBox="0 0 60 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 9 C7 1,11 13,17 7 S27 1,33 8 S45 13,52 4 L59 7" fill="none" stroke="#33291c" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div></div></div>
+
+  <div class="it" id="ghost"><div class="card">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="seal">P</div>
+    <div class="foot"><span class="chip">&euro;0.02</span>
+      <svg class="sig" viewBox="0 0 60 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 9 C7 1,11 13,17 7 S27 1,33 8 S45 13,52 4 L59 7" fill="none" stroke="#33291c" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div></div></div>
+
+  <!-- what actually reaches the chain -->
+  <div class="it" id="pill1"><div class="pill">state <b id="hex1">&hellip;</b></div></div>
+  <div class="it" id="pill2"><div class="pill">same state <b id="hex2">&hellip;</b></div></div>
+  <div class="it" id="proof"><div class="pill">proof <b id="psz">&hellip;</b></div></div>
+
+  <!-- what their wallet concludes on its own -->
+  <div class="it" id="verify"><div class="vcard">
+    <div class="l"><s>&#10003;</s> payload intact</div>
+    <div class="l"><s>&#10003;</s> signature valid</div>
+    <div class="l"><s>&#10003;</s> never seen before</div>
+    <span class="badge">verified locally</span>
+    <div class="seal">P</div>
+  </div></div>
+
+  <!-- the walls -->
+  <div class="it" id="block"><div class="bcard">
+    <div class="x">&#10005;</div>
+    <div class="h" id="bh">A card</div>
+    <div class="s" id="bs">&nbsp;</div>
+  </div></div>
+
+  <!-- act three -->
+  <div class="it" id="gates"></div>
+
+  <div class="it" id="finale">
+    <div class="big">Take the thing everyone assumes has to sit in the middle, and <em>remove it</em>.</div>
+    <div class="sub">No shared ledger, so a payment needs nobody's agreement. No ambient authority, so software cannot do what it was never handed. Same move, twice.</div>
+  </div>
+
+</div>
+</main>
+
+<footer class="bottom">
+  <div class="cap">
+    <div class="snum" id="snum">01</div>
+    <p class="stext" id="stext" aria-live="polite"></p>
+  </div>
+  <div class="ctl">
+    <button class="nav" id="prev" aria-label="previous move">&#8592;</button>
+    <button class="nav" id="play" aria-label="pause or resume">pause</button>
+    <button class="nav" id="next" aria-label="next move">&#8594;</button>
+    <div class="track"><i id="fill"></i></div>
+    <span class="hint">click the stage, or use &#8592; &#8594;</span>
+    <div class="meta">
+      <a class="long" href="./">back to the guide</a>
+      <a href="https://x.com/0xM0RA" target="_blank" rel="noopener">made by mora</a>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i);};
+
+/* ===================== real sha-256 (NIST vectors verified) ===================== */
+var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(msg){
+ function rr(x,n){return((x>>>n)|(x<<(32-n)))>>>0;}
+ var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ var ml=msg.length*8,P=new Uint8Array((((msg.length+9)+63)>>6)<<6);
+ P.set(msg);P[msg.length]=0x80;var dv=new DataView(P.buffer);
+ dv.setUint32(P.length-4,ml>>>0,false);dv.setUint32(P.length-8,Math.floor(ml/4294967296),false);
+ var w=new Uint32Array(64),i,t;
+ for(i=0;i<P.length;i+=64){
+  for(t=0;t<16;t++)w[t]=dv.getUint32(i+t*4,false);
+  for(t=16;t<64;t++){var s0=(rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3))>>>0,s1=(rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10))>>>0;w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;}
+  var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(t=0;t<64;t++){var S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0,ch=((e&f)^((~e)&g))>>>0,t1=(h+S1+ch+K[t]+w[t])>>>0,
+   S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0,mj=((a&b)^(a&c)^(b&c))>>>0,t2=(S0+mj)>>>0;
+   h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+  H=[(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];}
+ var o=new Uint8Array(32),ov=new DataView(o.buffer);
+ for(i=0;i<8;i++)ov.setUint32(i*4,H[i],false);
+ return o;
+}
+/* deterministic CBOR, the subset the derivations need */
+function cat(){var a=[].slice.call(arguments),n=0,i;for(i=0;i<a.length;i++)n+=a[i].length;
+ var o=new Uint8Array(n),p=0;for(i=0;i<a.length;i++){o.set(a[i],p);p+=a[i].length;}return o;}
+function head(m,l){
+ if(l<24)return new Uint8Array([(m<<5)|l]);
+ if(l<256)return new Uint8Array([(m<<5)|24,l]);
+ if(l<65536)return new Uint8Array([(m<<5)|25,l>>8,l&255]);
+ return new Uint8Array([(m<<5)|26,(l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255]);}
+var cUint=function(n){return head(0,n);},cBstr=function(b){return cat(head(2,b.length),b);},
+    cArr=function(it){return cat.apply(null,[head(4,it.length)].concat(it));},
+    enc=function(s){return new TextEncoder().encode(s);};
+var hex=function(b){var s="",i;for(i=0;i<b.length;i++)s+=b[i].toString(16).padStart(2,"0");return s;};
+function sh(h){var s=hex(h);return s.slice(0,10)+"…"+s.slice(-6);}
+function rnd(n){var o=new Uint8Array(n),i;
+ if(window.crypto&&window.crypto.getRandomValues){window.crypto.getRandomValues(o);return o;}
+ for(i=0;i<n;i++)o[i]=Math.floor(Math.random()*256);return o;}
+
+/* unicity derivations, yellowpaper D.4 */
+var MINT=sha256(enc("TOKENID"));
+function predicate(pk){return cArr([cUint(1),cBstr(new Uint8Array([0x01])),cBstr(pk)]);}
+function tokenId(s,a){return sha256(cArr([cBstr(s),cUint(a)]));}
+function mintState(id){return sha256(cArr([cBstr(id),cBstr(MINT)]));}
+function stateId(p,h){return sha256(cArr([p,cBstr(h)]));}
+
+/* one coin, derived for real. the second spend runs the whole derivation again
+   from the same state, which is the entire point: it cannot come out different. */
+var PK=rnd(33), SALT=rnd(32);
+var SID_A=stateId(predicate(PK),mintState(tokenId(SALT,2)));
+var SID_B=stateId(predicate(PK),mintState(tokenId(SALT,2)));
+var SAME=hex(SID_A)===hex(SID_B);
+$("hex1").textContent=sh(SID_A);
+$("hex2").textContent=sh(SID_B);
+$("psz").textContent="4 siblings · ~800 bytes";
+
+/* ===================== the sixteen moves ===================== */
+var GATES=["wasm sandbox","manifest allow-list","ipc acl","capability token","approval gate","os sandbox"];
+var IDS=["record","nL","nR","wire","wcap","price","token","ghost","pill1","pill2","proof","verify","block","gates","finale"];
+
+/* the scene is laid out three ways, because a phone in your hand and a laptop
+   on a desk are not the same room. the story does not change, only where it sits. */
+function mkP(){
+ var narrow=matchMedia("(max-width:720px)").matches,
+     short=matchMedia("(max-height:560px)").matches;
+ if(narrow)return{tokL:{left:"27%",top:"52%"},tokR:{left:"73%",top:"52%"},
+  tokLs:{left:"27%",top:"38%"},tokRs:{left:"73%",top:"38%"},
+  mid:{left:"50%",top:"68%"},pill:{left:"50%",top:"33%"},
+  proofS:{left:"50%",top:"26%"},proofE:{left:"50%",top:"66%"},
+  rec2:{left:"50%",top:"15%"},rec3:{left:"50%",top:"44%"},gates:{left:"50%",top:"50%"}};
+ if(short)return{tokL:{left:"14%",top:"42%"},tokR:{left:"86%",top:"42%"},
+  tokLs:{left:"14%",top:"30%"},tokRs:{left:"86%",top:"30%"},
+  mid:{left:"50%",top:"60%"},pill:{left:"50%",top:"34%"},
+  proofS:{left:"50%",top:"24%"},proofE:{left:"72%",top:"58%"},
+  rec2:{left:"50%",top:"16%"},rec3:{left:"50%",top:"44%"},gates:{left:"50%",top:"48%"}};
+ return{tokL:{left:"14%",top:"41%"},tokR:{left:"86%",top:"41%"},
+  tokLs:{left:"14%",top:"31%"},tokRs:{left:"86%",top:"31%"},
+  mid:{left:"50%",top:"56%"},pill:{left:"50%",top:"34%"},
+  proofS:{left:"50%",top:"30%"},proofE:{left:"74%",top:"54%"},
+  rec2:{left:"50%",top:"18%"},rec3:{left:"50%",top:"44%"},gates:{left:"50%",top:"50%"}};
+}
+var P=mkP();
+
+var S=[
+{a:0,t:"Your agent wants one weather forecast. The seller wants two cents for it.",
+ L:"your agent",R:"the seller",on:["nL","nR","wire","price"]},
+
+{a:0,t:"A card cannot do this. The fee is roughly twelve times the purchase, and software cannot hold a card.",
+ on:["nL","nR","wire","block"],block:["A card","About 25 cents plus a percentage, and a person has to sign for it."]},
+
+{a:0,t:"A shared ledger cannot either. Everyone would keep a permanent public record of what your agent bought, and you would wait.",
+ on:["nL","nR","wire","block"],block:["A normal blockchain","Slower and dearer than the thing you are buying, and public forever."]},
+
+{a:0,t:"So the money stops being a line in somebody\u2019s ledger. It becomes a file, and only you hold it.",
+ L:"your wallet",R:"their wallet",on:["nL","nR","wire","token"],set:{token:"tokLs"}},
+
+{a:1,t:"You hand it straight over. Nothing sits in the middle taking a cut or keeping a copy.",
+ on:["nL","nR","wire","wcap","token"],set:{token:"tokRs"},hot:"nR"},
+
+{a:1,t:"But files copy. Nothing so far stops you handing that same coin to somebody else in the same second.",
+ on:["nL","nR","wire","wcap","token","ghost"],set:{token:"tokRs",ghost:"tokLs"}},
+
+{a:1,t:"So the coin\u2019s exact state gets squeezed into thirty-two bytes, and only those bytes ever reach the chain.",
+ on:["record","nL","nR","wire","token","ghost","pill1"],
+ set:{record:"rec2",token:"tokR",ghost:"tokL",pill1:{to:"pill",from:"mid"}}},
+
+{a:1,t:"The chain stores one thing and answers one question. Has this exact state been used? No. So it writes the key down.",
+ on:["record","nL","nR","wire","token","ghost"],set:{record:"rec2",token:"tokR",ghost:"tokL"}},
+
+{a:1,t:"Now the second spend. It derives the identical thirty-two bytes, so it is not a rival claim, it is the same key. Nothing to arbitrate.",
+ on:["record","nL","nR","wire","token","ghost","pill2"],
+ set:{record:"rec2",token:"tokR",ghost:"tokL",pill2:{to:"pill",from:"mid"}}},
+
+{a:1,t:"What you get back is a short path through the tree. Around eight hundred bytes, where shipping the whole list would be six hundred megabytes.",
+ on:["record","nL","nR","wire","token","proof"],lit:true,
+ set:{record:"rec2",token:"tokR",proof:{to:"proofE",from:"proofS"}}},
+
+{a:1,t:"Their wallet checks that path alone. No node, no network, nobody\u2019s permission, and it finishes in milliseconds.",
+ on:["record","nL","nR","wire","verify"],lit:true,hot:"nR",set:{record:"rec2"}},
+
+{a:2,t:"Now watch the same move again, this time on what your agent is allowed to do at all.",
+ L:"your agent",R:"the world",on:["nL","nR","wire"]},
+
+{a:2,t:"Nothing here is ambient. Every ability is a capsule that declares its permissions up front, and six independent gates check them.",
+ on:["gates"],gates:"dim",set:{gates:"gates"}},
+
+{a:2,t:"Ask for a file outside the grant and it stops at a signed token, not at the model's judgement about whether it should.",
+ on:["gates"],gates:"run",set:{gates:"gates"}},
+
+{a:2,t:"And every effect lands in a log where editing one past line visibly breaks every line after it.",
+ on:["record"],audit:true,set:{record:"rec3"}},
+
+{a:3,t:"That is the whole thing. One idea, used twice.",
+ on:["finale"]}
+];
+
+/* carry labels forward so each move only states what changed */
+(function(){var L="your agent",R="the seller";
+ S.forEach(function(s){if(s.L)L=s.L;if(s.R)R=s.R;s.L=L;s.R=R;});})();
+
+var ACTS=[["the problem",4],["the payment",7],["the agent",4],["",1]];
+
+/* ===================== stage ===================== */
+var cur=-1,playing=true,timer=null;
+var stage=$("stage"),fill=$("fill"),stext=$("stext"),snum=$("snum"),cnum=$("cnum");
+
+/* the act dots */
+(function(){
+ var h="",n=0;
+ ACTS.forEach(function(g,gi){
+  h+='<div class="grp" data-g="'+gi+'"><span class="gl">'+g[0]+"</span>";
+  for(var i=0;i<g[1];i++){h+='<button class="dot" data-i="'+(n++)+'" aria-label="move '+n+'"></button>';}
+  h+="</div>";});
+ $("dots").innerHTML=h;
+ $("dots").addEventListener("click",function(e){
+  var d=e.target.closest(".dot");if(!d)return;pause();go(+d.dataset.i);});
+})();
+
+function place(el,p){if(!p)return;if(p.left)el.style.left=p.left;if(p.top)el.style.top=p.top;}
+
+function strip(i){
+ var el=$("strip");
+ if(S[i].audit){
+  var ents=[["#1","fs.read  project/README.md","chain ok"],
+            ["#2","http.get  api.weather.example","edited"],
+            ["#3","kv.put  session/last-run","hash broken"]];
+  el.className="strip audit";
+  el.innerHTML=ents.map(function(e,k){
+   return '<div class="row '+(k===0?"ok":"no")+'"><span class="n">'+e[0]+'</span><span class="k">'+e[1]+
+    '</span><span class="tag">'+e[2]+"</span></div>";}).join("");
+  return;}
+ el.className="strip";
+ if(i<7){el.innerHTML='<div class="empty">nothing written yet</div>';return;}
+ var h='<div class="row ok"><span class="n">#1</span><span class="k">'+sh(SID_A)+'</span><span class="tag">written</span></div>';
+ if(i===8)h+='<div class="row no"><span class="n">#2</span><span class="k">'+sh(SID_B)+'</span><span class="tag">already used</span></div>';
+ el.innerHTML=h;
+}
+
+function gates(mode){
+ var el=$("gates");
+ el.innerHTML=GATES.map(function(g,i){
+  var c="",st="—";
+  if(mode==="run"){ if(i<3){c=" pass";st="pass";} else if(i===3){c=" fail";st="denied";} else {c=" dim";} }
+  else c=" dim";
+  return '<div class="gate'+c+'"><span class="i">'+(i+1)+"</span>"+g+'<span class="st">'+st+"</span></div>";}).join("");
+}
+
+function apply(i){
+ var s=S[i],flights=[];
+ $("capL").textContent=s.L; $("capR").textContent=s.R;
+ if(s.block){$("bh").textContent=s.block[0];$("bs").textContent=s.block[1];}
+ if(s.gates)gates(s.gates);
+ strip(i);
+ $("tree").classList.toggle("lit",!!s.lit);
+ $("treewrap").classList.toggle("gone",!!s.audit);
+ $("rlab").textContent=s.audit?"Unicity AOS · hash-linked audit log":"Unicity · proof of uniqueness";
+ stage.classList.toggle("solo",s.on.indexOf("record")<0&&s.on.indexOf("nL")>=0);
+ $("nL").classList.toggle("hot",s.hot==="nL");
+ $("nR").classList.toggle("hot",s.hot==="nR");
+
+ IDS.forEach(function(id){
+  var el=$(id),want=s.on.indexOf(id)>=0,raw=s.set&&s.set[id];
+  var to=null,from=null;
+  if(typeof raw==="string")to=P[raw];
+  else if(raw){to=P[raw.to];from=P[raw.from];}
+  if(!want){el.classList.remove("on");if(to)place(el,to);return;}
+  if(from&&!el.classList.contains("on")){
+   el.style.transition="none";place(el,from);void el.offsetHeight;el.style.transition="";
+   flights.push([el,to]);
+  }else if(to){place(el,to);}
+ });
+ requestAnimationFrame(function(){
+  s.on.forEach(function(id){$(id).classList.add("on");});
+  flights.forEach(function(f){place(f[0],f[1]);});
+ });
+
+ var n=String(i+1).padStart(2,"0");
+ snum.textContent=n; cnum.textContent=n;
+ stext.classList.add("fade");
+ setTimeout(function(){stext.textContent=s.t;stext.classList.remove("fade");},170);
+
+ Array.prototype.forEach.call(document.querySelectorAll(".dot"),function(d,k){
+  d.classList.toggle("seen",k<i);d.classList.toggle("now",k===i);});
+ Array.prototype.forEach.call(document.querySelectorAll(".grp"),function(g){
+  g.classList.toggle("live",+g.dataset.g===s.a);});
+ $("prev").disabled=(i===0); $("next").disabled=(i===S.length-1);
+}
+
+function dwell(i){
+ var w=S[i].t.split(/\s+/).length;
+ return Math.max(3400,Math.min(8200,2300+w*330));
+}
+function arm(i){
+ clearTimeout(timer);
+ fill.classList.remove("run");fill.style.width="0%";void fill.offsetWidth;
+ if(!playing||i>=S.length-1){$("play").textContent=playing?"pause":"play";return;}
+ var d=dwell(i);
+ requestAnimationFrame(function(){
+  fill.style.transitionDuration=d+"ms";fill.classList.add("run");fill.style.width="100%";});
+ timer=setTimeout(function(){go(cur+1);},d);
+}
+function go(i){
+ if(i<0||i>=S.length||i===cur)return;
+ cur=i;apply(i);arm(i);
+}
+function pause(){playing=false;clearTimeout(timer);
+ var w=getComputedStyle(fill).width;fill.classList.remove("run");fill.style.width=w;
+ $("play").textContent="play";}
+function resume(){playing=true;$("play").textContent="pause";
+ if(cur>=S.length-1)go(0);else arm(cur);}
+
+$("next").addEventListener("click",function(e){e.stopPropagation();pause();go(cur+1);});
+$("prev").addEventListener("click",function(e){e.stopPropagation();pause();go(cur-1);});
+$("play").addEventListener("click",function(e){e.stopPropagation();playing?pause():resume();});
+stage.addEventListener("click",function(){pause();if(cur>=S.length-1)go(0);else go(cur+1);});
+document.addEventListener("keydown",function(e){
+ if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();pause();go(cur+1);}
+ else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();pause();go(cur-1);}
+ else if(e.key===" "){e.preventDefault();playing?pause():resume();}
+ else if(e.key==="Home"){pause();go(0);}
+ else if(e.key==="End"){pause();go(S.length-1);}
+});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing)pause();});
+
+/* the page never scrolls, so swipes drive the story instead */
+(function(){var x0=null;
+ stage.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});
+ stage.addEventListener("touchend",function(e){
+  if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;
+  if(Math.abs(dx)<44)return;pause();go(cur+(dx<0?1:-1));},{passive:true});
+})();
+
+window.addEventListener("resize",function(){
+ var n=mkP();if(JSON.stringify(n)!==JSON.stringify(P)){P=n;if(cur>=0)apply(cur);}
+},{passive:true});
+
+if(!SAME)console.error("derivation mismatch");
+go(0);
+})();
+</script>
+</body>
+</html>
